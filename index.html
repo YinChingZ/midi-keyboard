@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>拟真流光 MIDI 键盘 - Antigravity Synth</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="shortcut icon" href="/favicon.svg" />
+    <!-- 引入谷歌字体 Outfit 和 Share Tech Mono (用于 LCD 屏幕) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  </head>
+  <body>
+    <div id="app">
+      <div class="synth-container">
+        <!-- 琴身外壳 (木纹座) -->
+        <div class="synth-case">
+          
+          <!-- 面板顶边金属框装饰 -->
+          <div class="top-trim"></div>
+          
+          <!-- 合成器控制面板 -->
+          <div class="synth-panel">
+            
+            <!-- 左侧控制轮与辅助控制 -->
+            <div class="panel-column wheels-column">
+              <div class="brand-title">ANTIGRAVITY</div>
+              <div class="wheels-container">
+                <div class="wheel-slot" id="pitch-bend-slot">
+                  <div class="wheel-label">PITCH</div>
+                  <div class="wheel" id="pitch-bend-wheel">
+                    <div class="wheel-ribs"></div>
+                  </div>
+                </div>
+                <div class="wheel-slot" id="mod-wheel-slot">
+                  <div class="wheel-label">MOD</div>
+                  <div class="wheel" id="mod-wheel">
+                    <div class="wheel-ribs"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="octave-controls">
+                <div class="panel-label">OCTAVE</div>
+                <div class="btn-group">
+                  <button class="synth-btn btn-small" id="oct-down-btn" title="降低八度 (快捷键: Z)">-</button>
+                  <span class="octave-display" id="octave-value">0</span>
+                  <button class="synth-btn btn-small" id="oct-up-btn" title="升高八度 (快捷键: X)">+</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 复古 LCD 显示屏 & 音色选择 -->
+            <div class="panel-column lcd-column">
+              <div class="lcd-screen" id="main-lcd">
+                <div class="lcd-glow"></div>
+                <div class="lcd-row lcd-header">
+                  <span id="lcd-status">SYSTEM READY</span>
+                  <span id="lcd-midi-indicator">MIDI: OFF</span>
+                </div>
+                <div class="lcd-row lcd-main">
+                  <span id="lcd-preset-name">01: CLASSIC GRAND</span>
+                </div>
+                <div class="lcd-row lcd-footer">
+                  <span id="lcd-note-played">NOTE: --</span>
+                  <span id="lcd-velocity">VEL: ---</span>
+                </div>
+              </div>
+              
+              <div class="preset-selector-container">
+                <div class="panel-label">INSTRUMENT PRESETS</div>
+                <div class="preset-buttons">
+                  <button class="preset-btn active" data-preset="piano">GRAND PIANO</button>
+                  <button class="preset-btn" data-preset="saw">RETRO SAW</button>
+                  <button class="preset-btn" data-preset="organ">HAMMOND</button>
+                  <button class="preset-btn" data-preset="pad">AMBIENT PAD</button>
+                  <button class="preset-btn" data-preset="chiptune">8-BIT CHIP</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- ADSR 声音包络 (滑动阻尼控制) -->
+            <div class="panel-column adsr-column">
+              <div class="column-title">ENVELOPE (ADSR)</div>
+              <div class="sliders-container">
+                <div class="slider-group">
+                  <div class="slider-groove">
+                    <input type="range" class="vertical-slider" id="env-attack" min="0.005" max="2" step="0.01" value="0.01" />
+                  </div>
+                  <div class="slider-label">A</div>
+                </div>
+                <div class="slider-group">
+                  <div class="slider-groove">
+                    <input type="range" class="vertical-slider" id="env-decay" min="0.01" max="2" step="0.01" value="0.3" />
+                  </div>
+                  <div class="slider-label">D</div>
+                </div>
+                <div class="slider-group">
+                  <div class="slider-groove">
+                    <input type="range" class="vertical-slider" id="env-sustain" min="0" max="1" step="0.01" value="0.8" />
+                  </div>
+                  <div class="slider-label">S</div>
+                </div>
+                <div class="slider-group">
+                  <div class="slider-groove">
+                    <input type="range" class="vertical-slider" id="env-release" min="0.01" max="3" step="0.01" value="0.5" />
+                  </div>
+                  <div class="slider-label">R</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 滤波器控制 (旋钮旋转控制) -->
+            <div class="panel-column filter-column">
+              <div class="column-title">FILTER</div>
+              <div class="knobs-row">
+                <div class="knob-group">
+                  <div class="synth-knob-container">
+                    <div class="knob" id="knob-cutoff" data-min="50" data-max="15000" data-value="8000" data-step="10">
+                      <div class="knob-pointer"></div>
+                    </div>
+                  </div>
+                  <div class="knob-label">CUTOFF</div>
+                </div>
+                <div class="knob-group">
+                  <div class="synth-knob-container">
+                    <div class="knob" id="knob-resonance" data-min="0.1" data-max="15" data-value="1.0" data-step="0.1">
+                      <div class="knob-pointer"></div>
+                    </div>
+                  </div>
+                  <div class="knob-label">RES</div>
+                </div>
+              </div>
+              
+              <div class="filter-type-selector">
+                <div class="panel-label">TYPE</div>
+                <div class="toggle-btn-group">
+                  <button class="toggle-btn active" data-filter="lowpass">LPF</button>
+                  <button class="toggle-btn" data-filter="highpass">HPF</button>
+                  <button class="toggle-btn" data-filter="bandpass">BPF</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 延迟、混响与失真效果器 -->
+            <div class="panel-column effects-column">
+              <div class="column-title">EFFECTS</div>
+              <div class="knobs-row">
+                <div class="knob-group">
+                  <div class="synth-knob-container">
+                    <div class="knob" id="knob-delay-time" data-min="0" data-max="1.0" data-value="0.3" data-step="0.01">
+                      <div class="knob-pointer"></div>
+                    </div>
+                  </div>
+                  <div class="knob-label">DLY TIME</div>
+                </div>
+                <div class="knob-group">
+                  <div class="synth-knob-container">
+                    <div class="knob" id="knob-delay-wet" data-min="0" data-max="0.8" data-value="0.2" data-step="0.01">
+                      <div class="knob-pointer"></div>
+                    </div>
+                  </div>
+                  <div class="knob-label">DLY WET</div>
+                </div>
+                <div class="knob-group">
+                  <div class="synth-knob-container">
+                    <div class="knob" id="knob-reverb-wet" data-min="0" data-max="0.8" data-value="0.25" data-step="0.01">
+                      <div class="knob-pointer"></div>
+                    </div>
+                  </div>
+                  <div class="knob-label">RVB WET</div>
+                </div>
+                <div class="knob-group">
+                  <div class="synth-knob-container">
+                    <div class="knob" id="knob-distortion" data-min="0" data-max="1.0" data-value="0" data-step="0.01">
+                      <div class="knob-pointer"></div>
+                    </div>
+                  </div>
+                  <div class="knob-label">DRIVE</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 音频录制与系统控制 -->
+            <div class="panel-column system-column">
+              <div class="column-title">RECORDER</div>
+              <div class="recorder-controls">
+                <button class="synth-btn btn-record" id="rec-btn" title="开始录音">● REC</button>
+                <button class="synth-btn btn-stop" id="stop-btn" title="停止" disabled>■ STOP</button>
+                <button class="synth-btn btn-play" id="play-btn" title="回放" disabled>▶ PLAY</button>
+                <button class="synth-btn btn-download" id="download-btn" title="导出WAV" disabled>↓ WAV</button>
+              </div>
+              
+              <!-- 全局节拍器按钮 -->
+              <button class="synth-btn btn-global-metro" id="global-metro-btn" title="全局节拍器开关">METRONOME OFF</button>
+              
+              <div class="master-volume-container">
+                <div class="panel-label">MASTER VOL</div>
+                <div class="volume-slider-wrapper">
+                  <input type="range" id="master-volume" min="0" max="1" step="0.01" value="0.7" />
+                  <span class="vol-percentage" id="vol-display">70%</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- 可视化波形/瀑布流/鼓垫多模屏幕 -->
+          <div class="visualizer-container">
+            <div class="visualizer-nav">
+              <button class="vis-tab active" data-mode="drumpads">DRUM PADS (鼓击垫)</button>
+              <button class="vis-tab" data-mode="waterfall">WATERFALL (瀑布音符)</button>
+              <button class="vis-tab" data-mode="oscilloscope">WAVEFORM & SPECTRUM (波形频谱)</button>
+              <button class="vis-tab" data-mode="looper">LOOPER (乐句循环)</button>
+              <div class="sustain-pedal-indicator" id="sustain-indicator">SUSTAIN OFF</div>
+              <div class="helper-toggle-wrapper">
+                <label class="switch">
+                  <input type="checkbox" id="show-helpers-checkbox" checked>
+                  <span class="switch-slider"></span>
+                </label>
+                <span class="switch-label">按键提示</span>
+              </div>
+            </div>
+            <div class="canvas-wrapper">
+              <canvas id="visualizer-canvas" style="display: none;"></canvas>
+              
+              <!-- 鼓垫大视图 (1x8 横向拟真背光击打垫) -->
+              <div class="pads-view" id="pads-view">
+                <!-- 4角装饰金属螺丝 (Skeuomorphic hardware aesthetics) -->
+                <div class="chassis-screw top-left"></div>
+                <div class="chassis-screw top-right"></div>
+                <div class="chassis-screw bottom-left"></div>
+                <div class="chassis-screw bottom-right"></div>
+                
+                <div class="pads-grid-large">
+                  <div class="drum-pad-large" data-pad="0" data-key="Digit1" title="Kick (键: 1)">
+                    <div class="pad-glow-ring-large"></div>
+                    <span class="pad-label-num-large">P1</span>
+                    <span class="pad-label-name-large">KICK</span>
+                    <span class="pad-key-badge">[1]</span>
+                  </div>
+                  <div class="drum-pad-large" data-pad="1" data-key="Digit2" title="Snare (键: 2)">
+                    <div class="pad-glow-ring-large"></div>
+                    <span class="pad-label-num-large">P2</span>
+                    <span class="pad-label-name-large">SNARE</span>
+                    <span class="pad-key-badge">[2]</span>
+                  </div>
+                  <div class="drum-pad-large" data-pad="2" data-key="Digit3" title="Closed Hat (键: 3)">
+                    <div class="pad-glow-ring-large"></div>
+                    <span class="pad-label-num-large">P3</span>
+                    <span class="pad-label-name-large">C-HAT</span>
+                    <span class="pad-key-badge">[3]</span>
+                  </div>
+                  <div class="drum-pad-large" data-pad="3" data-key="Digit4" title="Open Hat (键: 4)">
+                    <div class="pad-glow-ring-large"></div>
+                    <span class="pad-label-num-large">P4</span>
+                    <span class="pad-label-name-large">O-HAT</span>
+                    <span class="pad-key-badge">[4]</span>
+                  </div>
+                  <div class="drum-pad-large" data-pad="4" data-key="Digit5" title="Clap (键: 5)">
+                    <div class="pad-glow-ring-large"></div>
+                    <span class="pad-label-num-large">P5</span>
+                    <span class="pad-label-name-large">CLAP</span>
+                    <span class="pad-key-badge">[5]</span>
+                  </div>
+                  <div class="drum-pad-large" data-pad="5" data-key="Digit6" title="Tom (键: 6)">
+                    <div class="pad-glow-ring-large"></div>
+                    <span class="pad-label-num-large">P6</span>
+                    <span class="pad-label-name-large">TOM</span>
+                    <span class="pad-key-badge">[6]</span>
+                  </div>
+                  <div class="drum-pad-large" data-pad="6" data-key="Digit7" title="Cowbell (键: 7)">
+                    <div class="pad-glow-ring-large"></div>
+                    <span class="pad-label-num-large">P7</span>
+                    <span class="pad-label-name-large">COWBELL</span>
+                    <span class="pad-key-badge">[7]</span>
+                  </div>
+                  <div class="drum-pad-large" data-pad="7" data-key="Digit8" title="Crash (键: 8)">
+                    <div class="pad-glow-ring-large"></div>
+                    <span class="pad-label-num-large">P8</span>
+                    <span class="pad-label-name-large">CRASH</span>
+                    <span class="pad-key-badge">[8]</span>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- 乐句循环控制台 (Phrase Looper View) -->
+              <div class="looper-view" id="looper-view" style="display: none;">
+                <!-- 左侧: 精密控制旋钮与指示器 (Glassmorphism Control Board) -->
+                <div class="looper-control-board">
+                  <div class="looper-row">
+                    <!-- BPM 旋钮 -->
+                    <div class="knob-group">
+                      <div class="synth-knob-container">
+                        <div class="knob" id="knob-loop-bpm" data-min="40" data-max="240" data-value="120" data-step="1">
+                          <div class="knob-pointer"></div>
+                        </div>
+                      </div>
+                      <div class="knob-label">LOOP BPM</div>
+                    </div>
+                    
+                    <!-- 循环音量旋钮 -->
+                    <div class="knob-group">
+                      <div class="synth-knob-container">
+                        <div class="knob" id="knob-loop-vol" data-min="0" data-max="1" data-value="0.8" data-step="0.05">
+                          <div class="knob-pointer"></div>
+                        </div>
+                      </div>
+                      <div class="knob-label">LOOP VOL</div>
+                    </div>
+                  </div>
+                  
+                  <div class="looper-row select-row">
+                    <!-- 循环长度选择 -->
+                    <div class="selector-group">
+                      <span class="panel-label">LOOP BARS</span>
+                      <select id="loop-bars-select" class="retro-select">
+                        <option value="Auto">AUTO (自由)</option>
+                        <option value="1">1 BAR</option>
+                        <option value="2" selected>2 BARS</option>
+                        <option value="4">4 BARS</option>
+                        <option value="8">8 BARS</option>
+                      </select>
+                    </div>
+                  </div>
+                  
+                  <div class="looper-row toggle-row">
+                    <!-- 网格对齐开关 -->
+                    <div class="helper-toggle-wrapper">
+                      <label class="switch">
+                        <input type="checkbox" id="loop-sync-checkbox" checked>
+                        <span class="switch-slider"></span>
+                      </label>
+                      <span class="switch-label">小节对齐</span>
+                    </div>
+                    
+                    <!-- 16分音符量化开关 -->
+                    <div class="helper-toggle-wrapper">
+                      <label class="switch">
+                        <input type="checkbox" id="loop-quantize-checkbox">
+                        <span class="switch-slider"></span>
+                      </label>
+                      <span class="switch-label">音符量化</span>
+                    </div>
+                  </div>
+                </div>
+                
+                <!-- 右侧: 踏板式大型动作控制按钮 -->
+                <div class="looper-pedals-board">
+                  <!-- 主大踩踏板 (Rec / Play / Stop) -->
+                  <div class="pedal-btn-wrapper">
+                    <button class="pedal-btn btn-rec-play" id="pedal-rec-play-btn">
+                      <span class="pedal-light" id="pedal-light-indicator"></span>
+                      <span class="pedal-text-main">LOOP PEDAL</span>
+                      <span class="pedal-text-sub" id="pedal-status-text">TAP TO REC</span>
+                    </button>
+                  </div>
+                  
+                  <!-- 辅助按键 -->
+                  <div class="looper-actions-group">
+                    <button class="synth-btn action-btn" id="loop-overdub-btn" disabled>OVERDUB</button>
+                    <button class="synth-btn action-btn" id="loop-undo-btn" disabled>UNDO</button>
+                    <button class="synth-btn action-btn" id="loop-clear-btn" disabled>CLEAR</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 键盘顶端经典红毡装饰带 -->
+          <div class="red-felt-strip"></div>
+
+          <!-- 钢琴键盘容器 (由 JS 动态生成琴键) -->
+          <div class="piano-keyboard" id="piano-keyboard">
+            <!-- Programmatically populated for exact key layout & bindings -->
+          </div>
+
+        </div>
+        
+        <!-- 底部钢琴琴脚/底座装饰阴影 -->
+        <div class="piano-shadow"></div>
+        
+      </div>
+    </div>
+    
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

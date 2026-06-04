@@ -1,0 +1,1395 @@
+/* ==========================================================================
+   拟真流光 MIDI 键盘 CSS 样式系统 - style.css
+   ========================================================================== */
+
+/* 1. 基础重置与字体 */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body {
+  background: radial-gradient(circle at center, #1b1e22 0%, #0a0c0e 100%);
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #e0e0e0;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  padding: 20px;
+}
+
+#app {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* 2. 主琴体框架 (Skeuomorphic Casing) */
+.synth-container {
+  width: 100%;
+  max-width: 1080px;
+  position: relative;
+}
+
+.synth-case {
+  background-color: #382012; /* 木纹主底色 */
+  /* 高保真多层木纹渐变 */
+  background-image: 
+    linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(0deg, rgba(0, 0, 0, 0.2) 50%, rgba(255, 255, 255, 0.05) 50%),
+    linear-gradient(to right, #3f2515 0%, #2e1a0d 15%, #462a19 30%, #2e1a0d 45%, #4e301d 60%, #2e1a0d 75%, #3f2515 90%, #231308 100%);
+  border-radius: 8px;
+  padding: 16px 20px 24px 20px;
+  box-shadow: 
+    0 25px 50px -12px rgba(0, 0, 0, 0.7),
+    0 0 40px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    inset 0 -3px 8px rgba(0, 0, 0, 0.8);
+  border: 1px solid #1a0e08;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* 顶边金属条装饰 */
+.top-trim {
+  height: 4px;
+  background: linear-gradient(to bottom, #6b6d72 0%, #3e4043 50%, #202123 100%);
+  border-radius: 2px;
+  margin-bottom: 12px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 1px 3px rgba(0,0,0,0.5);
+}
+
+/* 底部投影装饰 */
+.piano-shadow {
+  height: 20px;
+  width: 96%;
+  margin: 0 auto;
+  background: rgba(0, 0, 0, 0.6);
+  filter: blur(8px);
+  border-radius: 50%;
+  margin-top: -10px;
+  pointer-events: none;
+}
+
+/* 3. 控制面板 (Control Dashboard) */
+.synth-panel {
+  display: grid;
+  grid-template-columns: 1.2fr 2fr 1.6fr 1.3fr 2.1fr 1.6fr;
+  gap: 12px;
+  background: linear-gradient(180deg, #2c2e33 0%, #1c1d20 100%);
+  border-radius: 5px;
+  padding: 15px;
+  border: 1px solid #121315;
+  box-shadow: 
+    inset 0 1px 2px rgba(255, 255, 255, 0.05),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.5),
+    0 4px 10px rgba(0,0,0,0.4);
+  position: relative;
+}
+
+/* 控制面板分栏定位线 */
+.panel-column {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0 4px;
+  border-right: 1px dashed rgba(255, 255, 255, 0.05);
+}
+
+.panel-column:last-child {
+  border-right: none;
+}
+
+.column-title {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  color: #8f94a0;
+  text-shadow: 0 -1px 0 #000;
+  margin-bottom: 12px;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.panel-label {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: #70747f;
+  text-shadow: 0 -1px 0 #000;
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+/* 4. 左侧控制轮与八度 (Wheels Column) */
+.wheels-column {
+  align-items: center;
+}
+
+.brand-title {
+  font-size: 14px;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 2px;
+  color: #e2e5ec;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.8), 0 0 1px rgba(255,255,255,0.1);
+  margin-bottom: 8px;
+}
+
+.wheels-container {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.wheel-slot {
+  width: 24px;
+  height: 64px;
+  background: #0f1012;
+  border-radius: 4px;
+  box-shadow: inset 0 2px 5px rgba(0,0,0,0.8), inset 0 -2px 5px rgba(255,255,255,0.05);
+  border: 1px solid #232529;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.wheel-label {
+  position: absolute;
+  top: -12px;
+  font-size: 8px;
+  color: #636770;
+  font-weight: bold;
+}
+
+.wheel {
+  width: 16px;
+  height: 48px;
+  background: linear-gradient(to bottom, #1f2125 0%, #3e4149 30%, #585c67 50%, #3e4149 70%, #1f2125 100%);
+  border-radius: 2px;
+  box-shadow: 0 3px 6px rgba(0,0,0,0.5);
+  cursor: ns-resize;
+  position: relative;
+  overflow: hidden;
+  transform: translateY(0);
+}
+
+.wheel-ribs {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 4px,
+    #0c0d0e 4px,
+    #0c0d0e 6px
+  );
+  pointer-events: none;
+}
+
+.octave-controls {
+  width: 100%;
+  text-align: center;
+}
+
+.btn-group {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.synth-btn {
+  background: linear-gradient(180deg, #42464e 0%, #2d3036 100%);
+  border: 1px solid #1c1d20;
+  color: #fff;
+  border-radius: 4px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 
+    0 2px 4px rgba(0,0,0,0.3),
+    inset 0 1px 0 rgba(255,255,255,0.15);
+  transition: all 0.05s ease;
+}
+
+.synth-btn:active {
+  background: linear-gradient(180deg, #222428 0%, #2d3036 100%);
+  box-shadow: 
+    0 1px 1px rgba(0,0,0,0.2),
+    inset 0 1px 2px rgba(0,0,0,0.4);
+  transform: translateY(1px);
+}
+
+.btn-small {
+  width: 24px;
+  height: 24px;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.octave-display {
+  display: inline-block;
+  min-width: 20px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 14px;
+  color: #00ffd2;
+  text-shadow: 0 0 5px rgba(0,255,210,0.6);
+  font-weight: bold;
+}
+
+/* 5. 液晶显示屏 (LCD Column) */
+.lcd-column {
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+.lcd-screen {
+  background: #081112;
+  border: 2px solid #16181b;
+  border-radius: 4px;
+  padding: 8px 10px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 
+    inset 0 3px 8px rgba(0, 0, 0, 0.8),
+    0 1px 2px rgba(255, 255, 255, 0.08);
+  height: 72px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* LCD 拟真背光与扫描线 */
+.lcd-glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: 
+    radial-gradient(circle at center, rgba(0, 255, 210, 0.12) 0%, transparent 80%),
+    repeating-linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
+  background-size: 100% 100%, 100% 4px;
+  pointer-events: none;
+}
+
+.lcd-row {
+  display: flex;
+  justify-content: space-between;
+  font-family: 'Share Tech Mono', monospace;
+  letter-spacing: 0.5px;
+}
+
+.lcd-header {
+  font-size: 8px;
+  color: #00b395;
+}
+
+.lcd-main {
+  font-size: 14px;
+  color: #00ffd2;
+  text-shadow: 0 0 6px rgba(0, 255, 210, 0.5);
+  font-weight: bold;
+  margin: 2px 0;
+}
+
+.lcd-footer {
+  font-size: 9px;
+  color: #00b395;
+}
+
+/* 音色选择按钮组 */
+.preset-selector-container {
+  display: flex;
+  flex-direction: column;
+}
+
+.preset-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.preset-btn {
+  flex: 1 1 30%;
+  min-width: 48px;
+  height: 22px;
+  font-size: 8px;
+  font-weight: bold;
+  background: linear-gradient(180deg, #35383f 0%, #222428 100%);
+  border: 1px solid #141618;
+  color: #8c909c;
+  border-radius: 3px;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+  transition: all 0.1s ease;
+}
+
+.preset-btn:hover {
+  color: #ccc;
+  background: linear-gradient(180deg, #3e414a 0%, #282a30 100%);
+}
+
+.preset-btn.active {
+  background: linear-gradient(180deg, #008771 0%, #004d41 100%);
+  border-color: #002c25;
+  color: #fff;
+  box-shadow: 0 0 6px rgba(0, 255, 210, 0.3), inset 0 1px 0 rgba(255,255,255,0.2);
+  text-shadow: 0 0 2px rgba(255,255,255,0.5);
+}
+
+/* 5.5 鼓垫大视图面板 (Drum Pads Large View) */
+.pads-view {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at center, #181b22 0%, #080a0d 100%);
+  padding: 20px;
+  position: relative;
+  border-radius: 0 0 4px 4px;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.8);
+}
+
+/* Skeuomorphic corner screw styling */
+.chassis-screw {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #a2a6b0 0%, #4e525a 80%, #1e2023 100%);
+  box-shadow: 
+    1px 1px 1px rgba(0,0,0,0.6),
+    inset 0 1px 0 rgba(255,255,255,0.2);
+  z-index: 10;
+}
+
+/* Screwdriver groove inside screw */
+.chassis-screw::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 1px;
+  width: 6px;
+  height: 1.5px;
+  background: #111;
+  transform: rotate(45deg);
+}
+
+.chassis-screw.top-left { top: 12px; left: 12px; }
+.chassis-screw.top-right { top: 12px; right: 12px; }
+.chassis-screw.bottom-left { bottom: 12px; left: 12px; }
+.chassis-screw.bottom-right { bottom: 12px; right: 12px; }
+
+.pads-grid-large {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: 1fr;
+  gap: 15px;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.drum-pad-large {
+  aspect-ratio: 1 / 1;
+  background: linear-gradient(135deg, #2b2e36 0%, #1c1d22 100%);
+  border: 1.5px solid #101115;
+  border-radius: 8px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  box-shadow: 
+    inset 0 1px 1px rgba(255, 255, 255, 0.08),
+    0 4px 8px rgba(0, 0, 0, 0.6);
+  transition: all 0.08s ease;
+}
+
+.drum-pad-large:hover {
+  background: linear-gradient(135deg, #373b45 0%, #1e2025 100%);
+}
+
+.drum-pad-large.active {
+  transform: scale(0.95) translateY(1px);
+  box-shadow: 
+    inset 0 4px 8px rgba(0, 0, 0, 0.8),
+    0 1px 1px rgba(255, 255, 255, 0.02);
+}
+
+/* Glow Ring: representing the rubber pad lighting */
+.pad-glow-ring-large {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  right: 4px;
+  bottom: 4px;
+  border: 2px solid rgba(0, 255, 210, 0.2);
+  border-radius: 6px;
+  pointer-events: none;
+  transition: all 0.1s ease;
+}
+
+/* Color codes for the pads to make them look like professional controllers */
+.drum-pad-large[data-pad="0"] .pad-glow-ring-large { border-color: rgba(255, 60, 60, 0.2); } /* Kick - Red */
+.drum-pad-large[data-pad="1"] .pad-glow-ring-large { border-color: rgba(255, 120, 0, 0.2); } /* Snare - Orange */
+.drum-pad-large[data-pad="2"] .pad-glow-ring-large { border-color: rgba(255, 220, 0, 0.2); } /* C-Hat - Yellow */
+.drum-pad-large[data-pad="3"] .pad-glow-ring-large { border-color: rgba(0, 255, 150, 0.2); } /* O-Hat - Greenish-cyan */
+.drum-pad-large[data-pad="4"] .pad-glow-ring-large { border-color: rgba(0, 200, 255, 0.2); } /* Clap - Blue */
+.drum-pad-large[data-pad="5"] .pad-glow-ring-large { border-color: rgba(180, 80, 255, 0.2); } /* Tom - Purple */
+.drum-pad-large[data-pad="6"] .pad-glow-ring-large { border-color: rgba(255, 80, 200, 0.2); } /* Cowbell - Pink */
+.drum-pad-large[data-pad="7"] .pad-glow-ring-large { border-color: rgba(0, 255, 210, 0.2); } /* Crash - Cyan */
+
+/* Active pad glow lights up! */
+.drum-pad-large.active[data-pad="0"] .pad-glow-ring-large { border-color: #ff3c3c; box-shadow: 0 0 12px #ff3c3c, inset 0 0 5px rgba(255, 60, 60, 0.5); }
+.drum-pad-large.active[data-pad="1"] .pad-glow-ring-large { border-color: #ff7800; box-shadow: 0 0 12px #ff7800, inset 0 0 5px rgba(255, 120, 0, 0.5); }
+.drum-pad-large.active[data-pad="2"] .pad-glow-ring-large { border-color: #ffdc00; box-shadow: 0 0 12px #ffdc00, inset 0 0 5px rgba(255, 220, 0, 0.5); }
+.drum-pad-large.active[data-pad="3"] .pad-glow-ring-large { border-color: #00ff96; box-shadow: 0 0 12px #00ff96, inset 0 0 5px rgba(0, 255, 150, 0.5); }
+.drum-pad-large.active[data-pad="4"] .pad-glow-ring-large { border-color: #00c8ff; box-shadow: 0 0 12px #00c8ff, inset 0 0 5px rgba(0, 200, 255, 0.5); }
+.drum-pad-large.active[data-pad="5"] .pad-glow-ring-large { border-color: #b450ff; box-shadow: 0 0 12px #b450ff, inset 0 0 5px rgba(180, 80, 255, 0.5); }
+.drum-pad-large.active[data-pad="6"] .pad-glow-ring-large { border-color: #ff50c8; box-shadow: 0 0 12px #ff50c8, inset 0 0 5px rgba(255, 80, 200, 0.5); }
+.drum-pad-large.active[data-pad="7"] .pad-glow-ring-large { border-color: #00ffd2; box-shadow: 0 0 12px #00ffd2, inset 0 0 5px rgba(0, 255, 210, 0.5); }
+
+/* Active pad gradient background soft glow */
+.drum-pad-large.active[data-pad="0"] { background: radial-gradient(circle, rgba(255,60,60,0.2) 0%, #15161a 100%); }
+.drum-pad-large.active[data-pad="1"] { background: radial-gradient(circle, rgba(255,120,0,0.2) 0%, #15161a 100%); }
+.drum-pad-large.active[data-pad="2"] { background: radial-gradient(circle, rgba(255,220,0,0.2) 0%, #15161a 100%); }
+.drum-pad-large.active[data-pad="3"] { background: radial-gradient(circle, rgba(0,255,150,0.2) 0%, #15161a 100%); }
+.drum-pad-large.active[data-pad="4"] { background: radial-gradient(circle, rgba(0,200,255,0.2) 0%, #15161a 100%); }
+.drum-pad-large.active[data-pad="5"] { background: radial-gradient(circle, rgba(180,80,255,0.2) 0%, #15161a 100%); }
+.drum-pad-large.active[data-pad="6"] { background: radial-gradient(circle, rgba(255,80,200,0.2) 0%, #15161a 100%); }
+.drum-pad-large.active[data-pad="7"] { background: radial-gradient(circle, rgba(0,255,210,0.2) 0%, #15161a 100%); }
+
+/* Pad labels */
+.pad-label-num-large {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  color: #535864;
+  margin-bottom: 2px;
+  pointer-events: none;
+}
+
+.pad-label-name-large {
+  font-size: 11px;
+  font-weight: 800;
+  color: #b2b8c5;
+  letter-spacing: 0.5px;
+  pointer-events: none;
+}
+
+/* Key Shortcut Badge (dim by default, lights up on hit) */
+.pad-key-badge {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 8px;
+  color: #434754;
+  margin-top: 4px;
+  pointer-events: none;
+  transition: all 0.1s ease;
+}
+
+.drum-pad-large.active .pad-label-num-large {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.drum-pad-large.active .pad-label-name-large {
+  color: #fff;
+  text-shadow: 0 0 5px rgba(255, 255, 255, 0.8);
+}
+
+.drum-pad-large.active[data-pad="0"] .pad-key-badge { color: #ff3c3c; text-shadow: 0 0 4px #ff3c3c; }
+.drum-pad-large.active[data-pad="1"] .pad-key-badge { color: #ff7800; text-shadow: 0 0 4px #ff7800; }
+.drum-pad-large.active[data-pad="2"] .pad-key-badge { color: #ffdc00; text-shadow: 0 0 4px #ffdc00; }
+.drum-pad-large.active[data-pad="3"] .pad-key-badge { color: #00ff96; text-shadow: 0 0 4px #00ff96; }
+.drum-pad-large.active[data-pad="4"] .pad-key-badge { color: #00c8ff; text-shadow: 0 0 4px #00c8ff; }
+.drum-pad-large.active[data-pad="5"] .pad-key-badge { color: #b450ff; text-shadow: 0 0 4px #b450ff; }
+.drum-pad-large.active[data-pad="6"] .pad-key-badge { color: #ff50c8; text-shadow: 0 0 4px #ff50c8; }
+.drum-pad-large.active[data-pad="7"] .pad-key-badge { color: #00ffd2; text-shadow: 0 0 4px #00ffd2; }
+
+/* 6. ADSR 声音包络 (Sliders Column) */
+.adsr-column {
+  align-items: center;
+}
+
+.sliders-container {
+  display: flex;
+  justify-content: space-around;
+  width: 100%;
+  height: 90px;
+  padding-top: 4px;
+}
+
+.slider-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+}
+
+/* 自定义滑块轨道 */
+.slider-groove {
+  position: relative;
+  width: 12px;
+  height: 68px;
+  background: #0f1012;
+  border-radius: 6px;
+  border: 1px solid #282b31;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* 垂直滑动条样式覆盖 */
+.vertical-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  width: 60px;
+  height: 8px;
+  transform: rotate(-90deg);
+  cursor: pointer;
+  outline: none;
+}
+
+.vertical-slider::-webkit-slider-runnable-track {
+  width: 100%;
+  height: 4px;
+  background: transparent;
+}
+
+/* 滑块柄 skeuomorphic */
+.vertical-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 10px;
+  background: linear-gradient(to right, #7b7f87 0%, #dcdfe6 30%, #ffffff 50%, #dcdfe6 70%, #7b7f87 100%);
+  border: 1px solid #1b1c1e;
+  border-radius: 2px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.3);
+  margin-top: -3px;
+}
+
+.slider-label {
+  font-size: 8px;
+  font-weight: 800;
+  color: #70747f;
+  margin-top: 6px;
+}
+
+/* 7. 旋钮设计 (Knobs Control) */
+.knobs-row {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 2px;
+}
+
+.knob-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.synth-knob-container {
+  width: 38px;
+  height: 38px;
+  background: #0c0d0f;
+  border-radius: 50%;
+  border: 1px solid #232529;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+.knob {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  /* 金属拉丝圆锥渐变 */
+  background: conic-gradient(
+    from 0deg,
+    #4a4c52 0deg 45deg,
+    #b0b4be 90deg,
+    #4a4c52 135deg 180deg,
+    #b0b4be 225deg,
+    #4a4c52 270deg 360deg
+  );
+  box-shadow: 
+    0 2px 4px rgba(0,0,0,0.4),
+    inset 0 1px 0 rgba(255,255,255,0.3);
+  position: relative;
+  cursor: grab;
+  /* 初始角度 */
+  transform: rotate(0deg);
+  will-change: transform;
+}
+
+.knob:active {
+  cursor: grabbing;
+}
+
+/* 指针刻度线 */
+.knob-pointer {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  width: 2px;
+  height: 8px;
+  background: #111;
+  transform: translateX(-50%);
+  border-radius: 1px;
+}
+
+.knob-label {
+  font-size: 8px;
+  font-weight: 800;
+  color: #70747f;
+  margin-top: 6px;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* 滤波器类型切换 */
+.filter-type-selector {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.toggle-btn-group {
+  display: flex;
+  border: 1px solid #141618;
+  border-radius: 4px;
+  background: #0f1012;
+  padding: 2px;
+}
+
+.toggle-btn {
+  background: transparent;
+  border: none;
+  color: #636770;
+  font-size: 7px;
+  font-weight: bold;
+  padding: 3px 6px;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: all 0.1s ease;
+}
+
+.toggle-btn.active {
+  background: linear-gradient(180deg, #535864 0%, #353840 100%);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 1px 2px rgba(0,0,0,0.3);
+}
+
+/* 8. 录音与主音量栏 (Recorder Column) */
+.system-column {
+  justify-content: flex-start;
+  gap: 12px;
+}
+
+.recorder-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+
+.recorder-controls button {
+  height: 22px;
+  font-size: 8px;
+  font-weight: 800;
+}
+
+.btn-record {
+  background: linear-gradient(180deg, #d32f2f 0%, #b71c1c 100%) !important;
+  color: #fff !important;
+  border-color: #7f0000 !important;
+}
+
+.btn-record:active {
+  background: linear-gradient(180deg, #7f0000 0%, #b71c1c 100%) !important;
+}
+
+.btn-record.recording {
+  animation: pulse-rec 1s infinite alternate;
+  box-shadow: 0 0 8px rgba(211, 47, 47, 0.8) !important;
+}
+
+@keyframes pulse-rec {
+  0% { opacity: 0.6; }
+  100% { opacity: 1; }
+}
+
+.synth-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.master-volume-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.volume-slider-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+}
+
+.volume-slider-wrapper input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  height: 4px;
+  background: #0f1012;
+  border-radius: 2px;
+  outline: none;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.5);
+}
+
+.volume-slider-wrapper input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #eaeaea 0%, #a2a6b0 100%);
+  border: 1px solid #232528;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.5);
+  cursor: pointer;
+}
+
+.vol-percentage {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  color: #00ffd2;
+  text-shadow: 0 0 4px rgba(0,255,210,0.6);
+  min-width: 22px;
+  text-align: right;
+}
+
+/* 9. 可视化屏幕 (Visualizer Display) */
+.visualizer-container {
+  background: #080a0c;
+  border: 2px solid #2c2e33;
+  margin-top: 14px;
+  border-radius: 4px;
+  box-shadow: 
+    inset 0 4px 12px rgba(0,0,0,0.9),
+    0 1px 2px rgba(255, 255, 255, 0.05);
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.visualizer-nav {
+  display: flex;
+  align-items: center;
+  background: #111317;
+  padding: 4px 10px;
+  border-bottom: 1px solid #1e2025;
+}
+
+.vis-tab {
+  background: transparent;
+  border: none;
+  color: #636770;
+  font-size: 8px;
+  font-weight: 800;
+  padding: 4px 10px;
+  cursor: pointer;
+  transition: all 0.1s ease;
+  letter-spacing: 0.5px;
+  border-radius: 3px;
+  margin-right: 4px;
+}
+
+.vis-tab:hover {
+  color: #a2a7b5;
+}
+
+.vis-tab.active {
+  background: #1d2025;
+  color: #00ffd2;
+  box-shadow: inset 0 -1px 0 rgba(0, 255, 210, 0.2);
+}
+
+.sustain-pedal-indicator {
+  margin-left: auto;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 8px;
+  font-weight: bold;
+  color: #555;
+  padding: 2px 6px;
+  border-radius: 2px;
+  border: 1px solid #222;
+  background: #090a0d;
+}
+
+.sustain-pedal-indicator.active {
+  color: #ff3b30;
+  border-color: #6b1414;
+  background: #23080a;
+  text-shadow: 0 0 5px rgba(255, 59, 48, 0.6);
+  box-shadow: inset 0 0 3px rgba(255, 59, 48, 0.2);
+}
+
+/* 提示按钮开关 */
+.helper-toggle-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 12px;
+}
+
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 24px;
+  height: 12px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.switch-slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #1a1c21;
+  border-radius: 6px;
+  border: 1px solid #333;
+  transition: .1s;
+}
+
+.switch-slider:before {
+  position: absolute;
+  content: "";
+  height: 8px;
+  width: 8px;
+  left: 1px;
+  bottom: 1px;
+  background-color: #8c909c;
+  border-radius: 50%;
+  transition: .1s;
+}
+
+.switch input:checked + .switch-slider {
+  background-color: #004d41;
+  border-color: #008771;
+}
+
+.switch input:checked + .switch-slider:before {
+  transform: translateX(12px);
+  background-color: #00ffd2;
+}
+
+.switch-label {
+  font-size: 8px;
+  font-weight: bold;
+  color: #636770;
+}
+
+.canvas-wrapper {
+  width: 100%;
+  height: 180px;
+  position: relative;
+}
+
+#visualizer-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* 10. 红毡条 (Red Felt Strip) */
+.red-felt-strip {
+  height: 8px;
+  background: linear-gradient(to bottom, #990008 0%, #e61019 35%, #bf0a12 70%, #590004 100%);
+  margin-top: 12px;
+  box-shadow: 
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255,255,255,0.15);
+  position: relative;
+  z-index: 5;
+}
+
+/* 11. 钢琴键盘区域 (Keyboard area) */
+.piano-keyboard {
+  display: flex;
+  position: relative;
+  width: 100%;
+  height: 250px;
+  background: #111;
+  border-radius: 0 0 5px 5px;
+  box-shadow: 
+    0 15px 25px rgba(0,0,0,0.6),
+    inset 0 1px 3px rgba(0,0,0,0.5);
+  overflow: hidden;
+}
+
+/* 琴键通用样式 */
+.piano-key {
+  position: relative;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* 白键设计 */
+.piano-key.white-key {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  background: linear-gradient(to bottom, #eceff1 0%, #ffffff 8%, #ffffff 88%, #e2e6eb 96%, #b0bec5 100%);
+  border-right: 1px solid rgba(0, 0, 0, 0.15);
+  border-bottom: 4px solid #b0bec5;
+  border-bottom-left-radius: 4px;
+  border-bottom-right-radius: 4px;
+  box-shadow: 
+    inset 0 2px 2px rgba(255, 255, 255, 0.9),
+    1px 2px 3px rgba(0,0,0,0.12);
+  transition: 
+    transform 0.05s ease, 
+    border-bottom-width 0.05s ease,
+    background 0.05s ease,
+    box-shadow 0.05s ease;
+  z-index: 1;
+}
+
+/* 白键按下状态 */
+.piano-key.white-key.active {
+  transform: translateY(3px);
+  height: calc(100% - 3px);
+  background: linear-gradient(to bottom, #c5cae9 0%, #e8eaf6 12%, #ffffff 92%, #cfd8dc 100%);
+  box-shadow: 
+    inset 0 6px 12px rgba(0, 0, 0, 0.25),
+    1px 1px 1px rgba(0,0,0,0.1);
+  border-bottom-width: 1px;
+}
+
+/* 黑键设计 */
+.piano-key.black-key {
+  position: absolute;
+  width: 3.2%; /* 动态计算宽度比例 */
+  height: 145px;
+  background: linear-gradient(to bottom, #111 0%, #2c2d30 6%, #1a1b1d 88%, #0d0d0f 96%, #000 100%);
+  border-left: 1px solid #141517;
+  border-right: 1px solid #141517;
+  border-bottom: 6px solid #000;
+  border-bottom-left-radius: 3px;
+  border-bottom-right-radius: 3px;
+  box-shadow: 
+    3px 4px 6px rgba(0, 0, 0, 0.4),
+    inset 1px 1px 0 rgba(255, 255, 255, 0.12);
+  z-index: 2;
+  transition: 
+    transform 0.04s ease, 
+    border-bottom-width 0.04s ease,
+    background 0.04s ease,
+    box-shadow 0.04s ease;
+}
+
+/* 黑键按下状态 */
+.piano-key.black-key.active {
+  transform: translateY(3px);
+  border-bottom-width: 2px;
+  background: linear-gradient(to bottom, #000000 0%, #151617 8%, #0a0a0b 92%, #000 100%);
+  box-shadow: 
+    1px 2px 2px rgba(0, 0, 0, 0.6),
+    inset 0px 2px 3px rgba(0, 0, 0, 0.8);
+}
+
+/* 键位提示标签 */
+.key-label {
+  position: absolute;
+  bottom: 12px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 800;
+  color: #78909c;
+  pointer-events: none;
+  font-family: 'Share Tech Mono', monospace;
+  opacity: 1;
+  transition: opacity 0.2s ease;
+  white-space: pre-line;
+}
+
+.white-key .key-label {
+  color: #90a4ae;
+}
+
+.black-key .key-label {
+  color: #b0bec5;
+  bottom: 8px;
+  font-size: 8px;
+}
+
+/* 当提示关闭时隐藏 */
+.piano-keyboard.hide-helpers .key-label {
+  opacity: 0;
+}
+
+/* 霓虹发光底托（琴键点亮时在缝隙产生的光芒特效） */
+.piano-key.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: #00ffd2;
+  box-shadow: 0 -2px 10px #00ffd2, 0 -4px 20px #00ffd2;
+  border-bottom-left-radius: 4px;
+  border-bottom-right-radius: 4px;
+  pointer-events: none;
+}
+
+.black-key.active::after {
+  height: 3px;
+  background: #00ffd2;
+  box-shadow: 0 -2px 8px #00ffd2;
+  border-bottom-left-radius: 3px;
+  border-bottom-right-radius: 3px;
+}
+
+/* 自定义滚动条 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0f1012;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2a2e33;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3e444d;
+}
+
+/* ==========================================================================
+   实时乐句循环器 (Phrase Looper) 拟真 UI 样式
+   ========================================================================== */
+
+.looper-view {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 10px 15px;
+  pointer-events: none; /* 允许穿透到底部 Canvas 渲染层 */
+  z-index: 10;
+}
+
+/* 控制板 - 磨砂玻璃拟物设计 */
+.looper-control-board {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: rgba(18, 20, 24, 0.85);
+  backdrop-filter: blur(12px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  padding: 10px 12px;
+  pointer-events: auto; /* 允许触发交互 */
+  box-shadow: 
+    0 10px 25px rgba(0, 0, 0, 0.5), 
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  width: 150px;
+}
+
+.looper-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  width: 100%;
+}
+
+.looper-row.select-row {
+  margin-top: 2px;
+  justify-content: flex-start;
+  padding-left: 6px;
+}
+
+.looper-row.toggle-row {
+  margin-top: 4px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding-left: 6px;
+}
+
+.looper-row.toggle-row .helper-toggle-wrapper {
+  margin-left: 0;
+}
+
+/* 拟真下拉菜单 */
+.retro-select {
+  background: #0f1012;
+  border: 1px solid #282b31;
+  color: #00ffd2;
+  border-radius: 3px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  padding: 2px 4px;
+  outline: none;
+  cursor: pointer;
+  text-shadow: 0 0 3px rgba(0, 255, 210, 0.5);
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.5);
+}
+
+.retro-select:focus {
+  border-color: #00ffd2;
+}
+
+.selector-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.selector-group .panel-label {
+  margin-bottom: 0;
+  font-size: 8px;
+}
+
+/* 踩踏板面板 */
+.looper-pedals-board {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  background: rgba(18, 20, 24, 0.85);
+  backdrop-filter: blur(12px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  padding: 10px 12px;
+  pointer-events: auto;
+  box-shadow: 
+    0 10px 25px rgba(0, 0, 0, 0.5), 
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* 拟真大圆踩踏板 */
+.pedal-btn-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.pedal-btn {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 3px solid #1c1d20;
+  background: linear-gradient(135deg, #3e424b 0%, #202226 100%);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 
+    0 4px 8px rgba(0,0,0,0.6), 
+    inset 0 2px 3px rgba(255,255,255,0.1),
+    inset 0 -2px 3px rgba(0,0,0,0.4);
+  position: relative;
+  transition: all 0.08s ease;
+  outline: none;
+}
+
+.pedal-btn:active {
+  transform: scale(0.96) translateY(1px);
+  box-shadow: 
+    0 1px 2px rgba(0,0,0,0.5), 
+    inset 0 4px 6px rgba(0,0,0,0.6);
+}
+
+/* 踩踏板指示灯 */
+.pedal-light {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2a2e33;
+  border: 1px solid #151618;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.8);
+  margin-bottom: 4px;
+  transition: all 0.15s ease;
+}
+
+/* 指示灯状态变化 */
+.pedal-btn.recording .pedal-light {
+  background: #ff0055;
+  box-shadow: 
+    0 0 10px #ff0055, 
+    inset 0 1px 0 rgba(255,255,255,0.3);
+  animation: pulse-light 0.6s infinite alternate;
+}
+
+.pedal-btn.playing .pedal-light {
+  background: #00ffd2;
+  box-shadow: 
+    0 0 10px #00ffd2, 
+    inset 0 1px 0 rgba(255,255,255,0.3);
+}
+
+.pedal-btn.overdubbing .pedal-light {
+  background: #ff7800;
+  box-shadow: 
+    0 0 10px #ff7800, 
+    inset 0 1px 0 rgba(255,255,255,0.3);
+  animation: pulse-light 0.8s infinite alternate;
+}
+
+@keyframes pulse-light {
+  0% { opacity: 0.5; }
+  100% { opacity: 1.0; }
+}
+
+.pedal-text-main {
+  font-size: 7px;
+  font-weight: 900;
+  color: #a2a7b5;
+  letter-spacing: 0.5px;
+  text-shadow: 0 -1px 0 #000;
+}
+
+.pedal-text-sub {
+  font-size: 7px;
+  font-weight: 800;
+  color: #636770;
+  margin-top: 1px;
+  text-transform: uppercase;
+  font-family: 'Share Tech Mono', monospace;
+}
+
+.pedal-btn.recording .pedal-text-sub { color: #ff0055; text-shadow: 0 0 3px rgba(255,0,85,0.4); }
+.pedal-btn.playing .pedal-text-sub { color: #00ffd2; text-shadow: 0 0 3px rgba(0,255,210,0.4); }
+.pedal-btn.overdubbing .pedal-text-sub { color: #ff7800; text-shadow: 0 0 3px rgba(255,120,0,0.4); }
+
+/* 辅助动作键组 */
+.looper-actions-group {
+  display: grid;
+  grid-template-columns: repeat(2, 54px);
+  gap: 4px;
+}
+
+.looper-actions-group .synth-btn {
+  height: 20px;
+  font-size: 7.5px;
+  font-weight: 800;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.action-btn {
+  width: 100%;
+}
+
+#loop-clear-btn {
+  grid-column: span 2;
+  width: 100%;
+}
+
+/* LCD 液晶屏击拍背光脉冲 */
+.lcd-screen.flash {
+  box-shadow: 
+    inset 0 0 15px rgba(0, 255, 210, 0.35),
+    0 0 12px rgba(0, 255, 210, 0.35),
+    inset 0 3px 8px rgba(0, 0, 0, 0.8) !important;
+  border-color: rgba(0, 255, 210, 0.6) !important;
+}
+
+/* 全局节拍器按钮样式 */
+.btn-global-metro {
+  width: 100%;
+  height: 22px;
+  font-size: 8px;
+  font-weight: 800;
+  border-radius: 4px;
+  border: 1px solid #1c1d20;
+  cursor: pointer;
+  outline: none;
+  background: linear-gradient(180deg, #3d414a 0%, #292c32 100%) !important;
+  color: #8c909c !important;
+  box-shadow: 
+    0 1px 2px rgba(0,0,0,0.4), 
+    inset 0 1px 0 rgba(255,255,255,0.1);
+  transition: all 0.08s ease;
+}
+
+.btn-global-metro:active {
+  transform: translateY(1px);
+}
+
+.btn-global-metro.active {
+  background: linear-gradient(180deg, #008771 0%, #004d41 100%) !important;
+  color: #fff !important;
+  border-color: #002c25 !important;
+  box-shadow: 0 0 6px rgba(0, 255, 210, 0.35), inset 0 1px 0 rgba(255,255,255,0.15) !important;
+}
+
+.btn-global-metro.active:active {
+  background: linear-gradient(180deg, #002c25 0%, #004d41 100%) !important;
+}
+
+/* 节拍器击拍瞬时闪烁特效 - 全局按钮 */
+.btn-global-metro.metro-flash-down {
+  background: linear-gradient(180deg, #ff007f 0%, #a3004d 100%) !important;
+  box-shadow: 0 0 12px rgba(255, 0, 127, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+  color: #fff !important;
+}
+
+.btn-global-metro.metro-flash-up {
+  background: linear-gradient(180deg, #00ffd2 0%, #00a387 100%) !important;
+  box-shadow: 0 0 8px rgba(0, 255, 210, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+  color: #fff !important;
+}
+
+
