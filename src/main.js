@@ -705,6 +705,43 @@ function bindUIEvents() {
     const val = e.target.value;
     looper.setBarCount(val === 'Auto' ? 'Auto' : parseInt(val));
   });
+
+  // 全局 BPM 调节事件绑定
+  const globalBpmInput = document.getElementById('global-bpm-input');
+  const bpmMinusBtn = document.getElementById('bpm-minus-btn');
+  const bpmPlusBtn = document.getElementById('bpm-plus-btn');
+
+  if (globalBpmInput) {
+    globalBpmInput.addEventListener('change', (e) => {
+      ensureAudioContext();
+      let val = parseInt(e.target.value);
+      if (isNaN(val)) val = 120;
+      updateBPMFromExternal(val);
+      updateLCD('TEMPO EDIT', `BPM: ${Math.round(looper.bpm)}`);
+    });
+
+    globalBpmInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        globalBpmInput.blur();
+      }
+    });
+  }
+
+  if (bpmMinusBtn) {
+    bpmMinusBtn.addEventListener('click', async () => {
+      await ensureAudioContext();
+      updateBPMFromExternal(looper.bpm - 1);
+      updateLCD('TEMPO EDIT', `BPM: ${Math.round(looper.bpm)}`);
+    });
+  }
+
+  if (bpmPlusBtn) {
+    bpmPlusBtn.addEventListener('click', async () => {
+      await ensureAudioContext();
+      updateBPMFromExternal(looper.bpm + 1);
+      updateLCD('TEMPO EDIT', `BPM: ${Math.round(looper.bpm)}`);
+    });
+  }
 }
 
 function syncSlidersFromSynth() {
@@ -719,6 +756,7 @@ function bindKeyboardEvents() {
   // Key Down
   document.addEventListener('keydown', (e) => {
     // 忽略输入框/系统快捷键
+    if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA' || document.activeElement.tagName === 'SELECT') return;
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     
     const action = KEY_MAP[e.code];
@@ -745,6 +783,7 @@ function bindKeyboardEvents() {
 
   // Key Up
   document.addEventListener('keyup', (e) => {
+    if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA' || document.activeElement.tagName === 'SELECT') return;
     const action = KEY_MAP[e.code];
     if (!action) return;
 
@@ -901,6 +940,10 @@ function updateSynthFromKnob(knobId, val) {
     case 'knob-loop-bpm':
       if (looper) {
         looper.setBPM(val);
+        const globalBpmInput = document.getElementById('global-bpm-input');
+        if (globalBpmInput) {
+          globalBpmInput.value = Math.round(val);
+        }
       }
       break;
     case 'knob-loop-vol':
@@ -1251,5 +1294,25 @@ function updateMetronomeButtonState() {
       globalMetroBtn.classList.remove('active');
       globalMetroBtn.textContent = 'METRONOME OFF';
     }
+  }
+}
+
+function updateBPMFromExternal(bpm) {
+  bpm = Math.max(40, Math.min(240, bpm));
+  looper.setBPM(bpm);
+  
+  // 1. 同步输入框数值
+  const globalBpmInput = document.getElementById('global-bpm-input');
+  if (globalBpmInput) {
+    globalBpmInput.value = Math.round(bpm);
+  }
+  
+  // 2. 同步 Looper BPM 旋钮角度与数据集数值
+  const bpmKnob = document.getElementById('knob-loop-bpm');
+  if (bpmKnob) {
+    bpmKnob.dataset.value = bpm;
+    const min = parseFloat(bpmKnob.dataset.min) || 40;
+    const max = parseFloat(bpmKnob.dataset.max) || 240;
+    rotateKnobVisuals(bpmKnob, bpm, min, max);
   }
 }

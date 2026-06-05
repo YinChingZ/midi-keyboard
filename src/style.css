@@ -1392,4 +1392,65 @@ body {
   color: #fff !important;
 }
 
+/* 全局 BPM 调节区域 */
+.global-bpm-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  gap: 4px;
+}
+
+.bpm-control-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 4px;
+}
+
+.bpm-step-btn {
+  width: 22px;
+  height: 22px;
+  font-size: 10px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 !important;
+}
+
+/* 拟真数码管风格 BPM 输入框 */
+.retro-bpm-input {
+  flex: 1;
+  width: 100%;
+  height: 22px;
+  background: #070d0e;
+  border: 1px solid #1c1f24;
+  border-radius: 3px;
+  color: #00ffd2;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  font-weight: bold;
+  text-align: center;
+  outline: none;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.8);
+  text-shadow: 0 0 4px rgba(0, 255, 210, 0.6);
+  -moz-appearance: textfield;
+}
+
+.retro-bpm-input::-webkit-outer-spin-button,
+.retro-bpm-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.retro-bpm-input:focus {
+  border-color: #00ffd2;
+  box-shadow: 
+    inset 0 1px 3px rgba(0,0,0,0.8),
+    0 0 5px rgba(0, 255, 210, 0.4);
+}
+
+
 

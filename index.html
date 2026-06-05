@@ -194,6 +194,16 @@
               <!-- 全局节拍器按钮 -->
               <button class="synth-btn btn-global-metro" id="global-metro-btn" title="全局节拍器开关">METRONOME OFF</button>
               
+              <!-- 全局 BPM 精确调节面板 -->
+              <div class="global-bpm-container">
+                <span class="panel-label">TEMPO (BPM)</span>
+                <div class="bpm-control-row">
+                  <button class="synth-btn bpm-step-btn" id="bpm-minus-btn" title="减少 1 BPM">-</button>
+                  <input type="number" class="retro-bpm-input" id="global-bpm-input" min="40" max="240" value="120" step="1" title="输入精确 BPM 值" />
+                  <button class="synth-btn bpm-step-btn" id="bpm-plus-btn" title="增加 1 BPM">+</button>
+                </div>
+              </div>
+              
               <div class="master-volume-container">
                 <div class="panel-label">MASTER VOL</div>
                 <div class="volume-slider-wrapper">
