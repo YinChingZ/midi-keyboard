@@ -936,16 +936,7 @@ function updateSynthFromKnob(knobId, val) {
     case 'knob-distortion':
       synth.updateEffects('distortion', val);
       break;
-    // --- Looper Knobs ---
-    case 'knob-loop-bpm':
-      if (looper) {
-        looper.setBPM(val);
-        const globalBpmInput = document.getElementById('global-bpm-input');
-        if (globalBpmInput) {
-          globalBpmInput.value = Math.round(val);
-        }
-      }
-      break;
+
     case 'knob-loop-vol':
       if (looper) {
         looper.setVolume(val);
@@ -1301,18 +1292,9 @@ function updateBPMFromExternal(bpm) {
   bpm = Math.max(40, Math.min(240, bpm));
   looper.setBPM(bpm);
   
-  // 1. 同步输入框数值
+  // 同步输入框数值
   const globalBpmInput = document.getElementById('global-bpm-input');
   if (globalBpmInput) {
     globalBpmInput.value = Math.round(bpm);
-  }
-  
-  // 2. 同步 Looper BPM 旋钮角度与数据集数值
-  const bpmKnob = document.getElementById('knob-loop-bpm');
-  if (bpmKnob) {
-    bpmKnob.dataset.value = bpm;
-    const min = parseFloat(bpmKnob.dataset.min) || 40;
-    const max = parseFloat(bpmKnob.dataset.max) || 240;
-    rotateKnobVisuals(bpmKnob, bpm, min, max);
   }
 }

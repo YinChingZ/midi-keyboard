@@ -56,12 +56,7 @@ export class PhraseLooper {
     if (this.schedulerId) return;
     
     this.schedulerId = setInterval(() => {
-      if (this.synth.ctx && (
-        this.state === 'PLAYING' || 
-        this.state === 'OVERDUB' || 
-        this.state === 'RECORDING' || 
-        (this.state === 'IDLE' && this.isMetronomeOn)
-      )) {
+      if (this.synth.ctx && (this.state !== 'IDLE' || this.isMetronomeOn)) {
         this.scheduler();
       }
     }, this.stepSize * 1000);
@@ -84,37 +79,57 @@ export class PhraseLooper {
     const now = this.synth.ctx.currentTime;
     const lookaheadEnd = now + this.lookahead;
     
-    // 如果没有循环长度，且不需要节拍器运行，则跳过
+    // 如果没有循环长度，且不需要节拍器运行，且不是在录音，则跳过
     const needsMetronomeOnly = (this.state === 'RECORDING' || this.state === 'IDLE') && this.isMetronomeOn;
-    if (this.loopDuration <= 0 && !needsMetronomeOnly) return;
+    if (this.loopDuration <= 0 && !needsMetronomeOnly && this.state !== 'RECORDING') return;
 
     while (this.nextScheduleTime < lookaheadEnd) {
-      if (this.loopDuration > 0) {
-        const t1 = this.nextScheduleTime - this.loopStartTime;
-        const t2 = t1 + this.stepSize;
-        
-        // 1. 调度该时间窗口内的所有录音事件
-        this.events.forEach(event => {
-          if (this.isEventInInterval(event.time, t1, t2, this.loopDuration)) {
-            const tAbs = this.calculateAbsoluteTime(event.time, t1, this.loopDuration);
-            
-            if (event.type === 'note') {
-              const vel = event.velocity * this.loopVolume;
-              this.synth.triggerScheduledNote(
-                event.note, 
-                vel, 
-                tAbs, 
-                tAbs + event.duration, 
-                event.preset
-              );
-            } else if (event.type === 'drum') {
-              const vel = event.velocity * this.loopVolume;
-              this.synth.playDrum(event.padIndex, vel, tAbs);
-            }
+      const t1 = this.nextScheduleTime - this.loopStartTime;
+      const t2 = t1 + this.stepSize;
+
+      // 1. 如果是固定长度录音，且时间到达边界，执行自动 Loop 回放
+      if (this.state === 'RECORDING' && this.loopDuration > 0 && t1 >= this.loopDuration) {
+        setTimeout(() => {
+          if (this.state === 'RECORDING') {
+            // 强制收尾所有正在按下的琴键
+            Object.keys(this.activeNotes).forEach(midiNote => {
+              this.recordNoteOff(parseInt(midiNote));
+            });
+            this.saveHistory();
+            this.state = 'PLAYING';
+            this.loopStartTime = this.synth.ctx.currentTime;
+            this.nextScheduleTime = this.loopStartTime;
+            this.notifyStateChange();
           }
-        });
+        }, 0);
+        return;
+      }
+
+      if (this.loopDuration > 0) {
+        // 2. 调度播放已录制事件 (仅限 PLAYING 或 OVERDUB 状态)
+        if (this.state === 'PLAYING' || this.state === 'OVERDUB') {
+          this.events.forEach(event => {
+            if (this.isEventInInterval(event.time, t1, t2, this.loopDuration)) {
+              const tAbs = this.calculateAbsoluteTime(event.time, t1, this.loopDuration);
+              
+              if (event.type === 'note') {
+                const vel = event.velocity * this.loopVolume;
+                this.synth.triggerScheduledNote(
+                  event.note, 
+                  vel, 
+                  tAbs, 
+                  tAbs + event.duration, 
+                  event.preset
+                );
+              } else if (event.type === 'drum') {
+                const vel = event.velocity * this.loopVolume;
+                this.synth.playDrum(event.padIndex, vel, tAbs);
+              }
+            }
+          });
+        }
         
-        // 2. 调度节拍器声与视觉闪烁
+        // 3. 调度节拍器声与击拍回调
         const beatDuration = 60 / this.bpm;
         const beatsPerLoop = Math.round(this.loopDuration / beatDuration);
         
@@ -128,7 +143,6 @@ export class PhraseLooper {
               this.playMetronomeClick(tAbs, isDownbeat);
             }
             
-            // 始终触发节拍回调以通知视觉系统
             const delay = (tAbs - this.synth.ctx.currentTime) * 1000;
             if (this.onMetronomeTick) {
               if (delay > 0) {
@@ -140,19 +154,17 @@ export class PhraseLooper {
           }
         }
         
-        // 触发 UI 回调以同步光标位置
+        // 4. 触发 UI 进度回调以同步光标位置
         if (this.onPlayheadUpdate) {
           const relativeTime = t1 % this.loopDuration;
           const playheadRatio = Math.max(0, Math.min(1, relativeTime / this.loopDuration));
           const currentBeat = (relativeTime / (60 / this.bpm)) + 1;
           this.onPlayheadUpdate(playheadRatio, currentBeat);
         }
-      } else if (needsMetronomeOnly) {
-        // 录音或空闲状态下的节拍器调度 (无固定 loopDuration，按时间递增无限循环调度)
+      } 
+      else if (this.state === 'RECORDING' || needsMetronomeOnly) {
+        // 5. 自由长度录音或空闲节拍器模式
         const beatDuration = 60 / this.bpm;
-        const t1 = this.nextScheduleTime - this.loopStartTime;
-        const t2 = t1 + this.stepSize;
-        
         const startBeat = Math.ceil(t1 / beatDuration);
         
         for (let i = startBeat; i * beatDuration < t2; i++) {
@@ -160,7 +172,9 @@ export class PhraseLooper {
           const tAbs = this.loopStartTime + beatTime;
           const isDownbeat = (i % this.beatsPerBar === 0);
           
-          this.playMetronomeClick(tAbs, isDownbeat);
+          if (this.isMetronomeOn) {
+            this.playMetronomeClick(tAbs, isDownbeat);
+          }
           
           const delay = (tAbs - this.synth.ctx.currentTime) * 1000;
           if (this.onMetronomeTick) {
@@ -172,16 +186,10 @@ export class PhraseLooper {
           }
         }
         
-        // 录音状态下，playheadRatio 为 0 或者是基于预设小节的百分比 (如果有设置 barCount)
+        // 触发 UI 进度回调 (对于自由录音，playheadRatio 为 1.0)
         if (this.onPlayheadUpdate && this.state === 'RECORDING') {
-          const t1 = this.nextScheduleTime - this.loopStartTime;
           const currentBeat = (t1 / (60 / this.bpm)) + 1;
-          let playheadRatio = 0;
-          if (this.barCount !== 'Auto') {
-            const totalDuration = this.barCount * this.beatsPerBar * beatDuration;
-            playheadRatio = Math.min(1.0, t1 / totalDuration);
-          }
-          this.onPlayheadUpdate(playheadRatio, currentBeat);
+          this.onPlayheadUpdate(1.0, currentBeat);
         }
       }
 
@@ -421,9 +429,17 @@ export class PhraseLooper {
       this.activeNotes = {};
       this.history = [];
       this.loopStartTime = now;
-      this.loopDuration = 0;
-      this.startScheduler();
       
+      // 若是固定长度模式，则立即初始化 loopDuration，以便于在录制时能实时看到扫掠进度和音符
+      const beatDuration = 60 / this.bpm;
+      const barDuration = beatDuration * this.beatsPerBar;
+      if (this.gridSync && this.barCount !== 'Auto') {
+        this.loopDuration = this.barCount * barDuration;
+      } else {
+        this.loopDuration = 0;
+      }
+      
+      this.startScheduler();
       this.notifyStateChange();
     } 
     else if (this.state === 'RECORDING') {

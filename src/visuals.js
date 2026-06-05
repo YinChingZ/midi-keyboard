@@ -418,7 +418,7 @@ export class Visuals {
     const centerX = width / 2;
     const centerY = height / 2;
 
-    if (!this.looper || this.looper.loopDuration <= 0) {
+    if (!this.looper || (this.looper.state === 'IDLE' && this.looper.loopDuration <= 0)) {
       // 录音未就绪或未开始状态，画一条带有闪烁提示的圆环
       const radius = Math.min(width, height) * 0.35;
       
@@ -466,7 +466,28 @@ export class Visuals {
     }
 
     const looper = this.looper;
+    const now = this.synth.ctx.currentTime;
     const baseRadius = Math.min(width, height) * 0.28;
+    
+    // 动态计算当前的 loop 时长与播放进度比例
+    let duration = looper.loopDuration;
+    let ratio = this.playheadRatio;
+    
+    if (looper.state === 'RECORDING' && duration <= 0) {
+      // 自由录音下以录制时长为当前周期
+      duration = Math.max(0.1, now - looper.loopStartTime);
+      ratio = 1.0; // 播放指针一直指向最前端的录音写入边缘
+      
+      const beatDuration = 60 / looper.bpm;
+      this.currentBeat = (duration / beatDuration) + 1;
+    } else if (looper.state === 'RECORDING' && duration > 0) {
+      // 固定长度录音下以固定时长计算比例
+      const elapsed = now - looper.loopStartTime;
+      ratio = Math.max(0, Math.min(1.0, elapsed / duration));
+      
+      const beatDuration = 60 / looper.bpm;
+      this.currentBeat = (elapsed / beatDuration) + 1;
+    }
     
     // 绘制同心键位高度轨道 (对应钢琴音高分布)
     this.ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
@@ -480,7 +501,7 @@ export class Visuals {
 
     // 绘制小节/节拍发散网格线
     const beatDuration = 60 / looper.bpm;
-    const beatsPerLoop = Math.round(looper.loopDuration / beatDuration);
+    const beatsPerLoop = Math.round(duration / beatDuration);
     
     for (let i = 0; i < beatsPerLoop; i++) {
       const angle = (i / beatsPerLoop) * Math.PI * 2 - Math.PI / 2;
@@ -495,23 +516,20 @@ export class Visuals {
       this.ctx.stroke();
     }
 
-    // 1. 渲染录音事件中的键盘音符 (在 concentric orbits 上渲染圆弧)
+    // 1. 渲染录音事件中的键盘已录制音符 (圆弧)
     looper.events.forEach(event => {
       if (event.type === 'note') {
-        const startAngle = (event.time / looper.loopDuration) * Math.PI * 2 - Math.PI / 2;
-        let endAngle = ((event.time + event.duration) / looper.loopDuration) * Math.PI * 2 - Math.PI / 2;
+        const startAngle = (event.time / duration) * Math.PI * 2 - Math.PI / 2;
+        let endAngle = ((event.time + event.duration) / duration) * Math.PI * 2 - Math.PI / 2;
         
-        // 容错：如果持续时间跨界 wrap
         if (endAngle < startAngle) {
           endAngle += Math.PI * 2;
         }
         
-        // 音高映射: C3 (48) ~ C6 (84)
         const noteMin = 48;
         const noteMax = 84;
         const noteRange = noteMax - noteMin;
         const valPercent = noteRange > 0 ? (event.note - noteMin) / noteRange : 0.5;
-        // 半径差范围在 -35 到 +35 之间，限制最小值为 5 像素以防负值报错
         const radius = Math.max(5, baseRadius + (valPercent * 70 - 35));
         
         const isChiptune = event.preset === 'chiptune';
@@ -530,9 +548,9 @@ export class Visuals {
         this.ctx.restore();
       }
       
-      // 2. 渲染录制的鼓点事件 (在最外圈轨道上渲染色彩粒子圆点)
+      // 2. 渲染录制的鼓点事件 (色彩粒子圆点)
       else if (event.type === 'drum') {
-        const angle = (event.time / looper.loopDuration) * Math.PI * 2 - Math.PI / 2;
+        const angle = (event.time / duration) * Math.PI * 2 - Math.PI / 2;
         const radius = baseRadius + 50; // 最外圈轨道
         
         const drumColors = [
@@ -561,8 +579,44 @@ export class Visuals {
       }
     });
 
+    // 1.5 渲染当前正在弹奏录制（按下未松开）的音符圆弧 (实时增长)
+    if (looper.activeNotes) {
+      Object.values(looper.activeNotes).forEach(active => {
+        const startAngle = (active.startTime / duration) * Math.PI * 2 - Math.PI / 2;
+        
+        // 当前录音所到达的相对位置
+        const currentRelTime = (now - looper.loopStartTime) % (duration || 1);
+        let endAngle = (currentRelTime / duration) * Math.PI * 2 - Math.PI / 2;
+        
+        if (endAngle < startAngle) {
+          endAngle += Math.PI * 2;
+        }
+        
+        const noteMin = 48;
+        const noteMax = 84;
+        const noteRange = noteMax - noteMin;
+        const valPercent = noteRange > 0 ? (active.note - noteMin) / noteRange : 0.5;
+        const radius = Math.max(5, baseRadius + (valPercent * 70 - 35));
+        
+        const isChiptune = active.preset === 'chiptune';
+        const color = isChiptune ? '#ff00ea' : '#00ffd2';
+        
+        this.ctx.save();
+        this.ctx.strokeStyle = color;
+        this.ctx.lineWidth = 3.5;
+        this.ctx.lineCap = 'round';
+        this.ctx.shadowBlur = 6;
+        this.ctx.shadowColor = color;
+        
+        this.ctx.beginPath();
+        this.ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+        this.ctx.stroke();
+        this.ctx.restore();
+      });
+    }
+
     // 3. 渲染扫掠式时间播放指针 (Playhead Line & Cursor)
-    const sweepAngle = this.playheadRatio * Math.PI * 2 - Math.PI / 2;
+    const sweepAngle = ratio * Math.PI * 2 - Math.PI / 2;
     this.ctx.save();
     this.ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
     this.ctx.lineWidth = 2;
